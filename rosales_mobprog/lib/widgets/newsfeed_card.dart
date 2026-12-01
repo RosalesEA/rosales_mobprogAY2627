@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../constants.dart';
 import 'custom_font.dart';
 import 'post_action_button.dart';
 
@@ -11,7 +10,6 @@ class NewsFeedCard extends StatefulWidget {
   final String currentUserImage;
   final String postContent;
   final String date;
-  final int numOfLikes;
   final bool hasPlaceholder;
   final String? postImage;
 
@@ -22,7 +20,6 @@ class NewsFeedCard extends StatefulWidget {
     required this.currentUserImage,
     required this.postContent,
     required this.date,
-    this.numOfLikes = 0,
     this.hasPlaceholder = false,
     this.postImage,
   });
@@ -32,14 +29,7 @@ class NewsFeedCard extends StatefulWidget {
 }
 
 class _NewsFeedCardState extends State<NewsFeedCard> {
-  late int likes;
   bool liked = false;
-
-  @override
-  void initState() {
-    super.initState();
-    likes = widget.numOfLikes;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,9 +46,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                   radius: 20,
                   backgroundImage: AssetImage(widget.profileImage),
                 ),
-                SizedBox(
-                  width: ScreenUtil().setWidth(10),
-                ),
+                SizedBox(width: ScreenUtil().setWidth(10)),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -75,9 +63,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                           fontSize: ScreenUtil().setSp(12),
                           color: Colors.grey,
                         ),
-                        SizedBox(
-                          width: ScreenUtil().setWidth(3),
-                        ),
+                        SizedBox(width: ScreenUtil().setWidth(3)),
                         Icon(
                           Icons.public,
                           size: ScreenUtil().setSp(15),
@@ -92,9 +78,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               ],
             ),
 
-            SizedBox(
-              height: ScreenUtil().setHeight(10),
-            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
 
             CustomFont(
               text: widget.postContent,
@@ -102,9 +86,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               color: Colors.black,
             ),
 
-            SizedBox(
-              height: ScreenUtil().setHeight(10),
-            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
 
             if (widget.postImage != null)
               Container(
@@ -125,44 +107,17 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                 child: const Placeholder(),
               ),
 
-            SizedBox(
-              height: ScreenUtil().setHeight(10),
-            ),
-
-            Row(
-              children: [
-                Icon(
-                  Icons.thumb_up,
-                  color: liked ? appPrimary : Colors.grey,
-                  size: 18,
-                ),
-                SizedBox(
-                  width: ScreenUtil().setWidth(5),
-                ),
-                CustomFont(
-                  text: '$likes Likes',
-                  fontSize: ScreenUtil().setSp(12),
-                  color: Colors.grey,
-                ),
-              ],
-            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
 
             const Divider(),
 
             Row(
               children: [
                 PostActionButton(
-                  icon: liked
-                      ? Icons.thumb_up
-                      : Icons.thumb_up_outlined,
+                  icon: liked ? Icons.thumb_up : Icons.thumb_up_outlined,
                   text: liked ? 'Liked' : 'Like',
                   onTap: () {
                     setState(() {
-                      if (liked) {
-                        likes--;
-                      } else {
-                        likes++;
-                      }
                       liked = !liked;
                     });
                   },
@@ -186,17 +141,12 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               children: [
                 CircleAvatar(
                   radius: 12,
-                  backgroundImage:
-                      AssetImage(widget.currentUserImage),
+                  backgroundImage: AssetImage(widget.currentUserImage),
                 ),
-                SizedBox(
-                  width: ScreenUtil().setWidth(10),
-                ),
+                SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(
                   child: Container(
-                    padding: EdgeInsets.only(
-                      left: ScreenUtil().setSp(10),
-                    ),
+                    padding: EdgeInsets.only(left: ScreenUtil().setSp(10)),
                     alignment: Alignment.centerLeft,
                     height: ScreenUtil().setHeight(35),
                     decoration: BoxDecoration(
@@ -215,9 +165,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               ],
             ),
 
-            SizedBox(
-              height: ScreenUtil().setHeight(10),
-            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
 
             CustomFont(
               text: 'View comments',
