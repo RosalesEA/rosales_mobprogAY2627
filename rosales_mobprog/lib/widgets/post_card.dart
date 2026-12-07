@@ -4,35 +4,45 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'custom_font.dart';
 import 'post_action_button.dart';
 
-class NewsFeedCard extends StatefulWidget {
+class PostCard extends StatefulWidget {
   final String userName;
-  final String profileImage;
-  final String currentUserImage;
   final String postContent;
+  final int numOfLikes;
   final String date;
+  final String imageUrl;
+  final String profileImageUrl;
+  final String currentUserImage;
   final bool hasPlaceholder;
-  final String? postImage;
 
-  const NewsFeedCard({
+  const PostCard({
     super.key,
     required this.userName,
-    required this.profileImage,
-    required this.currentUserImage,
     required this.postContent,
+    this.numOfLikes = 0,
     required this.date,
+    this.imageUrl = '',
+    this.profileImageUrl = '',
+    this.currentUserImage = '',
     this.hasPlaceholder = false,
-    this.postImage,
   });
 
   @override
-  State<NewsFeedCard> createState() => _NewsFeedCardState();
+  State<PostCard> createState() => _PostCardState();
 }
 
-class _NewsFeedCardState extends State<NewsFeedCard> {
+class _PostCardState extends State<PostCard> {
   bool liked = false;
+
+  ImageProvider? _imageProvider(String url) {
+    if (url.isEmpty) return null;
+    if (url.startsWith('http')) return NetworkImage(url);
+    return AssetImage(url);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final ImageProvider? postImage = _imageProvider(widget.imageUrl);
+
     return Card(
       margin: EdgeInsets.all(ScreenUtil().setSp(10)),
       child: Padding(
@@ -44,7 +54,10 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundImage: AssetImage(widget.profileImage),
+                  backgroundImage: _imageProvider(widget.profileImageUrl),
+                  child: widget.profileImageUrl.isEmpty
+                      ? const Icon(Icons.person)
+                      : null,
                 ),
                 SizedBox(width: ScreenUtil().setWidth(10)),
                 Column(
@@ -88,14 +101,14 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
 
             SizedBox(height: ScreenUtil().setHeight(10)),
 
-            if (widget.postImage != null)
+            if (postImage != null)
               Container(
                 width: double.infinity,
                 height: ScreenUtil().setHeight(250),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   image: DecorationImage(
-                    image: AssetImage(widget.postImage!),
+                    image: postImage,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -115,7 +128,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               children: [
                 PostActionButton(
                   icon: liked ? Icons.thumb_up : Icons.thumb_up_outlined,
-                  text: liked ? 'Liked' : 'Like',
+                  text: '${widget.numOfLikes + (liked ? 1 : 0)}',
                   onTap: () {
                     setState(() {
                       liked = !liked;
@@ -141,7 +154,10 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               children: [
                 CircleAvatar(
                   radius: 12,
-                  backgroundImage: AssetImage(widget.currentUserImage),
+                  backgroundImage: _imageProvider(widget.currentUserImage),
+                  child: widget.currentUserImage.isEmpty
+                      ? const Icon(Icons.person, size: 16)
+                      : null,
                 ),
                 SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(

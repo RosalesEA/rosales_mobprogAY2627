@@ -2,26 +2,36 @@
 ### INF247
 ### 2024-1003520
 
-Laboratory 2A: Facebook News Feed Enhancement
+Laboratory 3A: Layout Widgets
 
-Posts and notifications. Instead of manually creating NewsFeedCard and Notification widget instances in a Column, I have described their structure using PostData and NotificationData classes and put them into lists (10 posts in postList and 20 notifications in notificationList). The notifications only list people who liked a post; comment notifications are left for the next part. Now the screens use ListView.builder and ListView.separated and display only those rows that are currently visible and auto-scroll them. Consequently, the addition of a new post or notification consists in appending another item in a list, without any change in the widget code.
+Files
 
-Enhancement 1 (dynamic post). Now each post contains its own number of likes (numOfLikes), its own date, and the hasPlaceholder attribute. If hasPlaceholder is true, the card displays a Placeholder box, otherwise – nothing. A post can also be created using a real postImage, in which case it is displayed instead of the placeholder. Like button works in the same way on every card due to the individual liked state for each card.
+I’ve renamed newsfeed_card.dart to post_card.dart (NewsFeedCard -> PostCard) and notification.dart to custom_info.dart (Notification -> CustomInformation). Also added custom_button.dart (CustomButton) and rebuilt profile_screen.dart as the ‘profile’ page.
 
-Enhancement 2 (dynamic AppBar). HomeScreen holds a list of titles in the same order as the pages and the navigation items, and the AppBar's title takes values from this list depending on the selected index. The title is being updated whenever the user clicks a tab or swipes the PageView, since the index is being updated using onPageChanged method.
+Enhancements
 
-Enhancement 3 (more BottomNavigationBarItem). I have introduced Profile item and ProfileScreen, hence the navigation bar contains Home, Notifications, and Profile items with corresponding pages in the PageView.
+1. Name & Images - My name is now the profile name. Both PostCard and CustomInformation now take an image value (asset or network url – if it starts with http then it’s a NetworkImage, else AssetImage and if it’s empty then it’s a person icon). These are passed down from newsfeed_screen and notification_screen.
 
-Enhancement 4 (app name). The app is now named EPBEH. It contains the name stored once as appName in constants.dart and used by the MaterialApp title, AppBar, and profile screen.
+2. Followers/Following - This is actually my own number next to the Follow/Message button (CustomButton).
 
-Enhancement 5 (color palette). I have replaced Facebook blues with the indigo and gold color palette in constants.dart (appPrimary, appSecondary, appDarkPrimary, appLightPrimary, appTextColorWhite, appBackground). At the same time, I have renamed the FB_ constants to camelCase names that follow Dart's naming style and match the new app name, and applied the palette to the MaterialApp theme.
+3. Re-using the Post Card - In the Posts tab of the profile, I am using the post card (same as in the news feed) to show my wall post and its likes/date/image.
 
-Challenges and how I solved them:
+4. About Tab - This tab contains CustomInformation rows regarding myself (where I’m studying, my interests, etc.) with either an image/icon.
 
-1. Name conflict. There already exists a class named Notification in Flutter, therefore my Notification widget was conflicting with it. To resolve the issue, I imported it using a prefix (import '../widgets/notification.dart' as notif;) and used notif.Notification in the screen.
+5. Photos Tab - This just uses GridView.count (2 columns) to show the photos.
 
-2. Overflow with 20 notifications. A Column cannot scroll, hence the overflow of 20 items in the screen. Therefore, I used ListView.separated, which can scroll and draw the Divider between items.
+How did I integrate these?
 
-3. The navigation bar and pages are not consistent. In Lab 1, the navigation bar contained two items, whereas the PageView consisted of only one page, so clicking Notifications marked the tab but left the feed on the screen. The issue was solved by introducing notification and profile pages so that the number of pages matched the number of items.
+The profile screen is a DefaultTabController with a TabBar (Posts/About/Photos) and a TabBarView. Each tab is built via its own method (_posts/_about/_photos) which returns the widget (i.e. no repeat layout code). All the profile screen does is supply the data.
 
-4. Placeholder vs image. I have renamed hasImage to hasPlaceholder to adhere to the lab task but I still needed to use the real image as in Lab 1. So, I made postImage optional: if it is provided, it is displayed; otherwise, the placeholder is displayed only if hasPlaceholder is true.
+Challenges
+
+1. How to re-use the post card outside of the news feed? It needed the profile image/current user image (which only the news feed had). I’ve made imageUrl/profileImageUrl/currentUserImage all optional (with default = “”) and therefore if the value is blank it will show a person icon.
+
+2. Asset Image vs Network Image - How do I get one field to do both? Easy! Just put a little check on the value (if it starts with http then return a NetworkImage/AssetImage/else null).
+
+3. Re-using the notification widget in the About tab. This always prints ‘Posted:’ before the text (which makes no sense in the About section). Therefore, I’ve taken out the ‘Posted:’ in the widget and now in the notification_screen I add this to the text being passed through (so that the look of the notification is the same). Additionally, I’ve added an optional icon (as some of the rows in the About have icons rather than images).
+
+4. TabBarView in a ScrollView – the TabBarView needs to have a bounded height. Therefore I’ve put this inside a SizedBox (with a fixed height) within the SingleChildScrollView. I’ve also set primary to false on the GridView so that there isn’t any conflict with the page scrolling.
+
+5. CustomText - the Lab Code uses CustomText however I already have a CustomFont widget in my app (with the same params).

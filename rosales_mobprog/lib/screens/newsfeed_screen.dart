@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 class PostData {
   final String userName;
@@ -98,14 +98,14 @@ class NewsFeedScreen extends StatelessWidget {
       itemCount: postList.length,
       itemBuilder: (context, index) {
         final post = postList[index];
-        return NewsFeedCard(
+        return PostCard(
           userName: post.userName,
-          profileImage: post.profileImage,
+          profileImageUrl: post.profileImage,
           currentUserImage: currentUserImage,
           postContent: post.postContent,
           date: post.date,
           hasPlaceholder: post.hasPlaceholder,
-          postImage: post.postImage,
+          imageUrl: post.postImage ?? '',
         );
       },
     );
